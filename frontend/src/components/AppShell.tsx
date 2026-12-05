@@ -179,6 +179,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            <div className="pt-2 border-t border-slate-800/80">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1.5 px-1">
+                Jargon Level
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {JARGON_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    onClick={() => setJargonLevel(opt.id)}
+                    className={`py-1.5 px-2 rounded text-xs font-medium transition-colors ${
+                      jargonLevel === opt.id
+                        ? "bg-indigo-600 text-white"
+                        : "bg-slate-900 text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </nav>
         </div>
       )}

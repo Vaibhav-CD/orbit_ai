@@ -23,6 +23,7 @@ from app.schemas import (
     AskAssistantResponse,
     BookmarkCreate,
     BookmarkOut,
+    DailyChallengeSubmit,
     DashboardOut,
     ExplanationLevel,
     GlossaryCreate,
@@ -36,6 +37,7 @@ from app.schemas import (
 from app.services.ingestion import run_ingestion_pipeline
 from app.services.intelligence import (
     CATEGORIES,
+    adapt_summary_for_level,
     answer_followup_question,
     generate_learning_module_content,
 )
@@ -43,7 +45,13 @@ from app.services.intelligence import (
 router = APIRouter(prefix="/api", tags=["ORBIT"])
 
 
-def _enrich_article(article: Article, bookmarked_ids: set[int], completed_ids: set[int]) -> ArticleOut:
+def _normalize_level(level: str) -> str:
+    return "advanced" if level == "expert" else level
+
+
+def _enrich_article(
+    article: Article, bookmarked_ids: set[int], completed_ids: set[int], level: str = "intermediate"
+) -> ArticleOut:
     return ArticleOut(
         id=article.id,
         title=article.title,
@@ -53,7 +61,7 @@ def _enrich_article(article: Article, bookmarked_ids: set[int], completed_ids: s
         published_at=article.published_at,
         category=article.category,
         importance_score=article.importance_score,
-        summary=article.summary,
+        summary=adapt_summary_for_level(article.summary, article.category, level),
         tags=article.tags or [],
         is_demo=article.is_demo,
         is_bookmarked=article.id in bookmarked_ids,
@@ -68,20 +76,78 @@ def _user_sets(db: Session) -> tuple[set[int], set[int]]:
     return bookmarked, completed
 
 
-def _compute_streak(db: Session) -> int:
+def _record_daily_activity(db: Session, reads: int = 0, modules: int = 0, quizzes: int = 0) -> None:
+    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    act = db.query(DailyActivity).filter(DailyActivity.activity_date == today_str).first()
+    if not act:
+        act = DailyActivity(
+            activity_date=today_str,
+            articles_read=reads,
+            modules_completed=modules,
+            quizzes_passed=quizzes,
+        )
+        db.add(act)
+    else:
+        act.articles_read += reads
+        act.modules_completed += modules
+        act.quizzes_passed += quizzes
+
+
+def _compute_streak(db: Session) -> tuple[int, int]:
     rows = db.query(DailyActivity).order_by(desc(DailyActivity.activity_date)).all()
     if not rows:
-        return 0
-    active_dates = {r.activity_date for r in rows if (r.articles_read + r.modules_completed) > 0}
+        return 0, 0
+    active_dates = sorted(
+        {r.activity_date for r in rows if (r.articles_read + r.modules_completed + r.quizzes_passed) > 0}
+    )
+    if not active_dates:
+        return 0, 0
+
+    # Current streak
+    active_set = set(active_dates)
     today = datetime.now(timezone.utc).date()
-    streak = 0
+    current = 0
     cursor = today
-    if cursor.strftime("%Y-%m-%d") not in active_dates:
+    if cursor.strftime("%Y-%m-%d") not in active_set:
         cursor = today - timedelta(days=1)
-    while cursor.strftime("%Y-%m-%d") in active_dates:
-        streak += 1
+    while cursor.strftime("%Y-%m-%d") in active_set:
+        current += 1
         cursor -= timedelta(days=1)
-    return streak
+
+    # Longest streak
+    longest = 1
+    run = 1
+    parsed = [datetime.strptime(d, "%Y-%m-%d").date() for d in active_dates]
+    for i in range(1, len(parsed)):
+        if (parsed[i] - parsed[i - 1]).days == 1:
+            run += 1
+            longest = max(longest, run)
+        else:
+            run = 1
+
+    return current, max(longest, current)
+
+
+def _compute_xp_and_rank(db: Session, streak: int) -> tuple[int, str, int]:
+    rows = db.query(DailyActivity).all()
+    reads = sum(r.articles_read for r in rows)
+    mods = sum(r.modules_completed for r in rows)
+    quizzes = sum(r.quizzes_passed for r in rows)
+    xp = reads * 10 + mods * 50 + quizzes * 40 + streak * 25
+    tiers = [
+        (0, "Cadet", 200),
+        (200, "Orbital Analyst", 500),
+        (500, "Signal Architect", 1000),
+        (1000, "Mission Specialist", 2000),
+        (2000, "Chief AI Strategist", 5000),
+    ]
+    rank_title = "Cadet"
+    next_xp = 200
+    for threshold, title, nxt in tiers:
+        if xp >= threshold:
+            rank_title = title
+            next_xp = nxt
+    return xp, rank_title, next_xp
 
 
 @router.get("/health")
@@ -101,7 +167,7 @@ def list_categories():
 
 
 @router.get("/dashboard", response_model=DashboardOut)
-def get_dashboard(db: Session = Depends(get_db)):
+def get_dashboard(level: str = Query("intermediate"), db: Session = Depends(get_db)):
     settings = get_settings()
     bookmarked_ids, completed_ids = _user_sets(db)
 
@@ -132,26 +198,31 @@ def get_dashboard(db: Session = Depends(get_db)):
 
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     today_act = db.query(DailyActivity).filter(DailyActivity.activity_date == today_str).first()
-    streak = _compute_streak(db)
+    streak, longest_streak = _compute_streak(db)
 
     briefing_points = [
         f"{a.title} ({a.source}) — Importance {int(a.importance_score)}/100"
         for a in top_arts[:3]
     ]
 
+    norm_level = _normalize_level(level)
+    briefing_by_level = {
+        "beginner": "Today's focus: AI models are learning to double-check their own work, connect to apps more easily, and run on smaller hardware.",
+        "intermediate": "Reasoning efficiency, standardized agent protocols, and open-weight distillation lead today's intelligence cycle.",
+        "advanced": "Test-time compute scaling (RLVR/GRPO), Hopper FP8 kernel pipelining, and MCP tool-use topologies dominate frontier systems.",
+    }
+
     return DashboardOut(
         demo_mode=any(a.is_demo for a in top_arts) or settings.is_demo_llm,
         llm_provider=settings.llm_provider,
-        briefing_headline=(
-            "Reasoning efficiency, standardized agent protocols, and open-weight distillation lead today's intelligence cycle."
-        ),
+        briefing_headline=briefing_by_level.get(norm_level, briefing_by_level["intermediate"]),
         briefing_points=briefing_points,
-        top_developments=[_enrich_article(a, bookmarked_ids, completed_ids) for a in top_arts],
+        top_developments=[_enrich_article(a, bookmarked_ids, completed_ids, norm_level) for a in top_arts],
         trending_technologies=trending,
-        research_breakthroughs=[_enrich_article(a, bookmarked_ids, completed_ids) for a in research_arts],
-        new_models=[_enrich_article(a, bookmarked_ids, completed_ids) for a in model_arts],
+        research_breakthroughs=[_enrich_article(a, bookmarked_ids, completed_ids, norm_level) for a in research_arts],
+        new_models=[_enrich_article(a, bookmarked_ids, completed_ids, norm_level) for a in model_arts],
         recent_tools=[ToolOut.model_validate(t) for t in recent_tools],
-        recommended_learning=_enrich_article(recommended, bookmarked_ids, completed_ids) if recommended else None,
+        recommended_learning=_enrich_article(recommended, bookmarked_ids, completed_ids, norm_level) if recommended else None,
         daily_progress={
             "streak_days": streak,
             "today_modules": today_act.modules_completed if today_act else 0,
@@ -168,6 +239,7 @@ def list_articles(
     search: Optional[str] = Query(None),
     date_range: str = Query("all"),  # 24h | 7d | 30d | all
     sort: str = Query("importance"),  # importance | recent
+    level: str = Query("intermediate"),
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),
 ):
@@ -195,7 +267,7 @@ def list_articles(
         q = q.order_by(desc(Article.importance_score), desc(Article.published_at))
 
     articles = q.limit(limit).all()
-    return [_enrich_article(a, bookmarked_ids, completed_ids) for a in articles]
+    return [_enrich_article(a, bookmarked_ids, completed_ids, level) for a in articles]
 
 
 @router.get("/articles/{article_id}", response_model=ArticleOut)
@@ -210,25 +282,30 @@ def get_article(article_id: int, db: Session = Depends(get_db)):
 @router.get("/learning/{article_id}", response_model=LearningModuleOut)
 async def get_learning_module(
     article_id: int,
-    level: ExplanationLevel = Query("intermediate"),
+    level: str = Query("intermediate"),
     db: Session = Depends(get_db),
 ):
+    norm_level = _normalize_level(level)
+    if norm_level not in ("beginner", "intermediate", "advanced"):
+        norm_level = "intermediate"
     article = db.query(Article).filter(Article.id == article_id).first()
     if not article:
         raise HTTPException(status_code=404, detail="Article not found")
 
     existing = (
         db.query(LearningModule)
-        .filter(LearningModule.article_id == article_id, LearningModule.level == level)
+        .filter(LearningModule.article_id == article_id, LearningModule.level == norm_level)
         .first()
     )
     if existing:
+        _record_daily_activity(db, reads=1)
+        db.commit()
         return existing
 
-    generated = await generate_learning_module_content(article, level)
+    generated = await generate_learning_module_content(article, norm_level)
     module = LearningModule(
         article_id=article_id,
-        level=level,
+        level=norm_level,
         what_happened=generated["what_happened"],
         why_it_matters=generated["why_it_matters"],
         technical_deep_dive=generated["technical_deep_dive"],
@@ -241,6 +318,7 @@ async def get_learning_module(
         is_ai_generated=generated.get("is_ai_generated", False),
     )
     db.add(module)
+    _record_daily_activity(db, reads=1)
     db.commit()
     db.refresh(module)
     return module
@@ -252,6 +330,8 @@ async def ask_learning_assistant(payload: AskAssistantRequest, db: Session = Dep
     if not article:
         raise HTTPException(status_code=404, detail="Article not found")
     answer, provider, is_demo = await answer_followup_question(article, payload.level, payload.question)
+    _record_daily_activity(db, reads=1)
+    db.commit()
     return AskAssistantResponse(answer=answer, provider=provider, is_demo_mode=is_demo)
 
 
@@ -348,7 +428,8 @@ async def trigger_ingestion(db: Session = Depends(get_db)):
 @router.get("/knowledge", response_model=KnowledgeStatsOut)
 def get_knowledge_base(db: Session = Depends(get_db)):
     bookmarked_ids, completed_ids = _user_sets(db)
-    streak = _compute_streak(db)
+    streak, longest_streak = _compute_streak(db)
+    xp, rank_title, next_rank_xp = _compute_xp_and_rank(db, streak)
 
     completed_rows = (
         db.query(Article)
@@ -364,17 +445,67 @@ def get_knowledge_base(db: Session = Depends(get_db)):
             "modules": r.modules_completed,
             "quizzes": r.quizzes_passed,
         }
-        for r in activity_rows[-7:]
+        for r in activity_rows[-14:]
     ]
 
     return KnowledgeStatsOut(
         streak_days=streak,
+        longest_streak=longest_streak,
+        xp=xp,
+        rank_title=rank_title,
+        next_rank_xp=next_rank_xp,
         total_completed=len(completed_ids),
         total_bookmarked=len(bookmarked_ids),
         total_glossary_terms=db.query(GlossaryTerm).count(),
         weekly_activity=weekly_activity,
         completed_articles=[_enrich_article(a, bookmarked_ids, completed_ids) for a in completed_rows],
     )
+
+
+@router.get("/challenge/daily")
+def get_daily_challenge(db: Session = Depends(get_db)):
+    """Matiks-style 5-question timed AI Knowledge Sprint grounded in tracked articles."""
+    top_arts = db.query(Article).order_by(desc(Article.importance_score)).limit(5).all()
+    all_cats = [
+        "AI models and LLMs",
+        "AI agents and automation",
+        "Open-source AI",
+        "AI engineering and infrastructure",
+        "Robotics and autonomous systems",
+    ]
+    questions = []
+    for idx, art in enumerate(top_arts):
+        distractors = [c for c in all_cats if c != art.category][:3]
+        options = [art.category] + distractors
+        shift = idx % len(options)
+        rotated = options[shift:] + options[:shift]
+        correct_idx = rotated.index(art.category)
+        questions.append(
+            {
+                "question": f"Which AI domain is '{art.title}' primarily advancing?",
+                "options": rotated,
+                "correct_index": correct_idx,
+                "source": art.source,
+            }
+        )
+    return {"time_limit_seconds": 60, "questions": questions}
+
+
+@router.post("/challenge/submit")
+def submit_daily_challenge(payload: DailyChallengeSubmit, db: Session = Depends(get_db)):
+    passed = 1 if payload.score >= 3 else 0
+    _record_daily_activity(db, reads=1, modules=0, quizzes=passed)
+    db.commit()
+    streak, _ = _compute_streak(db)
+    xp, rank_title, _ = _compute_xp_and_rank(db, streak)
+    return {
+        "status": "recorded",
+        "score": payload.score,
+        "seconds_taken": payload.seconds_taken,
+        "xp": xp,
+        "rank_title": rank_title,
+        "streak_days": streak,
+    }
 
 
 @router.get("/bookmarks", response_model=list[BookmarkOut])
@@ -405,6 +536,7 @@ def add_bookmark(payload: BookmarkCreate, db: Session = Depends(get_db)):
         return {"status": "updated", "article_id": payload.article_id}
     bm = Bookmark(article_id=payload.article_id, note=payload.note)
     db.add(bm)
+    _record_daily_activity(db, reads=1)
     db.commit()
     return {"status": "bookmarked", "article_id": payload.article_id}
 
@@ -439,17 +571,12 @@ def record_progress(payload: ProgressCreate, db: Session = Depends(get_db)):
             )
         )
 
-    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    act = db.query(DailyActivity).filter(DailyActivity.activity_date == today_str).first()
-    if not act:
-        act = DailyActivity(activity_date=today_str, articles_read=1, modules_completed=1, quizzes_passed=1 if (payload.quiz_score or 0) >= 2 else 0)
-        db.add(act)
-    else:
-        act.articles_read += 1
-        act.modules_completed += 1
-        if (payload.quiz_score or 0) >= 2:
-            act.quizzes_passed += 1
-
+    _record_daily_activity(
+        db,
+        reads=1,
+        modules=1,
+        quizzes=1 if (payload.quiz_score or 0) >= 2 else 0,
+    )
     db.commit()
     return {"status": "recorded", "article_id": payload.article_id}
 
@@ -475,6 +602,7 @@ def add_glossary_term(payload: GlossaryCreate, db: Session = Depends(get_db)):
         source_article_id=payload.source_article_id,
     )
     db.add(term)
+    _record_daily_activity(db, reads=1)
     db.commit()
     db.refresh(term)
     return term

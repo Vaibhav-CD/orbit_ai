@@ -11,9 +11,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Bookmark, BookOpen, CheckCircle2, Flame, Plus, Trash2 } from "lucide-react";
+import { Bookmark, BookOpen, CheckCircle2, Flame, Plus, Timer, Trash2, Trophy, Zap } from "lucide-react";
 import { orbitApi } from "@/lib/api";
-import type { BookmarkItem, GlossaryTerm, KnowledgeStats } from "@/lib/types";
+import type { BookmarkItem, DailyChallengeQuestion, GlossaryTerm, KnowledgeStats } from "@/lib/types";
 
 export default function KnowledgeBasePage() {
   const [stats, setStats] = useState<KnowledgeStats | null>(null);
@@ -24,6 +24,14 @@ export default function KnowledgeBasePage() {
   const [newTerm, setNewTerm] = useState("");
   const [newDef, setNewDef] = useState("");
   const [newCat, setNewCat] = useState("AI models and LLMs");
+
+  // Matiks-style 60s Daily AI Sprint state
+  const [sprintActive, setSprintActive] = useState(false);
+  const [sprintQuestions, setSprintQuestions] = useState<DailyChallengeQuestion[]>([]);
+  const [sprintIdx, setSprintIdx] = useState(0);
+  const [sprintScore, setSprintScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(60);
+  const [sprintResult, setSprintResult] = useState<{ score: number; xp: number; rank_title: string; streak_days: number } | null>(null);
 
   const loadAll = useCallback(async () => {
     try {
@@ -43,6 +51,45 @@ export default function KnowledgeBasePage() {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  useEffect(() => {
+    if (!sprintActive || timeLeft <= 0) return;
+    const id = window.setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          setSprintActive(false);
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [sprintActive, timeLeft]);
+
+  const startSprint = async () => {
+    const res = await orbitApi.getDailyChallenge();
+    setSprintQuestions(res.questions);
+    setSprintIdx(0);
+    setSprintScore(0);
+    setTimeLeft(res.time_limit_seconds);
+    setSprintResult(null);
+    setSprintActive(true);
+  };
+
+  const answerSprint = async (optionIdx: number) => {
+    const current = sprintQuestions[sprintIdx];
+    const nextScore = optionIdx === current.correct_index ? sprintScore + 1 : sprintScore;
+    setSprintScore(nextScore);
+    if (sprintIdx + 1 < sprintQuestions.length) {
+      setSprintIdx(sprintIdx + 1);
+    } else {
+      setSprintActive(false);
+      const elapsed = Math.max(1, 60 - timeLeft);
+      const res = await orbitApi.submitDailyChallenge(nextScore, elapsed);
+      setSprintResult({ score: res.score, xp: res.xp, rank_title: res.rank_title, streak_days: res.streak_days });
+      loadAll();
+    }
+  };
 
   const handleRemoveBookmark = async (articleId: number) => {
     await orbitApi.removeBookmark(articleId);
@@ -77,29 +124,43 @@ export default function KnowledgeBasePage() {
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-zinc-800 bg-[#111114] p-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="rounded-xl border border-amber-500/30 bg-[#0b0d16]/90 p-4">
           <div className="text-xs text-zinc-400 flex items-center gap-1.5">
             <Flame className="h-3.5 w-3.5 text-amber-400" />
             Daily Streak
           </div>
           <div className="text-2xl font-semibold text-white mt-1">{stats.streak_days} days</div>
+          <div className="text-[11px] text-zinc-500 mt-0.5">Best: {stats.longest_streak} days</div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-[#111114] p-4">
+        <div className="rounded-xl border border-indigo-500/30 bg-[#0b0d16]/90 p-4">
+          <div className="text-xs text-zinc-400 flex items-center gap-1.5">
+            <Trophy className="h-3.5 w-3.5 text-cyan-400" />
+            {stats.rank_title}
+          </div>
+          <div className="text-2xl font-semibold text-white mt-1">{stats.xp} XP</div>
+          <div className="h-1.5 rounded-full bg-slate-800 mt-2 overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-indigo-500 to-cyan-400"
+              style={{ width: `${Math.min(100, Math.round((stats.xp / Math.max(1, stats.next_rank_xp)) * 100))}%` }}
+            />
+          </div>
+        </div>
+        <div className="rounded-xl border border-zinc-800 bg-[#0b0d16]/90 p-4">
           <div className="text-xs text-zinc-400 flex items-center gap-1.5">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
             Modules Completed
           </div>
           <div className="text-2xl font-semibold text-white mt-1">{stats.total_completed}</div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-[#111114] p-4">
+        <div className="rounded-xl border border-zinc-800 bg-[#0b0d16]/90 p-4">
           <div className="text-xs text-zinc-400 flex items-center gap-1.5">
             <Bookmark className="h-3.5 w-3.5 text-indigo-400" />
             Bookmarked Articles
           </div>
           <div className="text-2xl font-semibold text-white mt-1">{stats.total_bookmarked}</div>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-[#111114] p-4">
+        <div className="rounded-xl border border-zinc-800 bg-[#0b0d16]/90 p-4">
           <div className="text-xs text-zinc-400 flex items-center gap-1.5">
             <BookOpen className="h-3.5 w-3.5 text-violet-400" />
             Glossary Terms
@@ -107,6 +168,64 @@ export default function KnowledgeBasePage() {
           <div className="text-2xl font-semibold text-white mt-1">{stats.total_glossary_terms}</div>
         </div>
       </div>
+
+      {/* Matiks-Inspired Daily 60s AI Sprint */}
+      <section className="rounded-xl border border-cyan-500/30 bg-gradient-to-r from-[#0b0f1f] to-[#0b0d16] p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400">
+              <Zap className="h-3.5 w-3.5" />
+              Daily 60s AI Blitz
+            </div>
+            <h2 className="text-base font-semibold text-white mt-0.5">
+              Fast 5-question sprint to sharpen AI domain recall &amp; extend your streak
+            </h2>
+          </div>
+          {!sprintActive && (
+            <button
+              onClick={startSprint}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-colors self-start"
+            >
+              <Timer className="h-3.5 w-3.5" />
+              {sprintResult ? "Play Again" : "Start 60s Sprint"}
+            </button>
+          )}
+        </div>
+
+        {sprintActive && sprintQuestions[sprintIdx] && (
+          <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-4 space-y-3">
+            <div className="flex items-center justify-between text-xs font-mono">
+              <span className="text-zinc-400">
+                Question {sprintIdx + 1} / {sprintQuestions.length}
+              </span>
+              <span className={timeLeft <= 15 ? "text-red-400" : "text-cyan-300"}>{timeLeft}s left</span>
+            </div>
+            <p className="text-sm font-medium text-white">{sprintQuestions[sprintIdx].question}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {sprintQuestions[sprintIdx].options.map((opt, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => answerSprint(idx)}
+                  className="text-left px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-indigo-600/25 border border-slate-800 hover:border-indigo-500/50 text-xs text-zinc-200 transition-colors"
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {sprintResult && (
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Sprint complete! Score: <strong>{sprintResult.score}/5</strong>
+            </span>
+            <span className="font-mono">
+              {sprintResult.rank_title} • {sprintResult.xp} XP • {sprintResult.streak_days}d streak
+            </span>
+          </div>
+        )}
+      </section>
 
       {/* Activity Chart */}
       <section className="rounded-xl border border-zinc-800/90 bg-[#111114] p-5 space-y-4">

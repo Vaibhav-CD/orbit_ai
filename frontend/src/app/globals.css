@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #09090b;
-  --bg-surface: #111114;
-  --bg-elevated: #17171b;
-  --border-subtle: #242429;
-  --border-strong: #32323a;
+  --bg-canvas: #05060b;
+  --bg-surface: #0b0d16;
+  --bg-elevated: #111422;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(129, 140, 248, 0.35);
   --text-primary: #f4f4f5;
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
@@ -25,17 +25,91 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pulse-beacon {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbit-spin 28s linear infinite;
+  transform-origin: center;
+}
+
+.animate-orbit-med {
+  animation: orbit-spin 18s linear infinite;
+  transform-origin: center;
+}
+
+.animate-orbit-rev {
+  animation: orbit-spin-reverse 22s linear infinite;
+  transform-origin: center;
+}
+
+.animate-beacon {
+  animation: pulse-beacon 2.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-twinkle {
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+.space-grid-bg {
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.14), transparent 42%),
+    radial-gradient(circle at 82% 20%, rgba(34, 211, 238, 0.10), transparent 38%),
+    radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.09), transparent 45%),
+    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #05060b;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #1e293b;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #334155;
 }

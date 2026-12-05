@@ -6,6 +6,7 @@ import { RefreshCw, Search } from "lucide-react";
 import { orbitApi } from "@/lib/api";
 import type { Article } from "@/lib/types";
 import { NewsCard } from "@/components/NewsCard";
+import { useJargon } from "@/components/JargonContext";
 
 const CATEGORIES = [
   "All",
@@ -22,6 +23,7 @@ const CATEGORIES = [
 ];
 
 function NewsroomContent() {
+  const { jargonLevel } = useJargon();
   const searchParams = useSearchParams();
   const initialSearch = searchParams.get("search") || "";
 
@@ -37,14 +39,14 @@ function NewsroomContent() {
   const fetchArticles = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await orbitApi.getArticles({ category, search, date_range: dateRange, sort });
+      const data = await orbitApi.getArticles({ category, search, date_range: dateRange, sort, level: jargonLevel });
       setArticles(data);
     } catch (err) {
       setStatusBanner(err instanceof Error ? err.message : "Failed to load newsroom");
     } finally {
       setLoading(false);
     }
-  }, [category, search, dateRange, sort]);
+  }, [category, search, dateRange, sort, jargonLevel]);
 
   useEffect(() => {
     fetchArticles();

@@ -3,7 +3,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
 
-ExplanationLevel = Literal["beginner", "intermediate", "advanced"]
+ExplanationLevel = Literal["beginner", "intermediate", "advanced", "expert"]
 
 
 class LearnNextResource(BaseModel):
@@ -153,11 +153,20 @@ class GlossaryOut(BaseModel):
 
 class KnowledgeStatsOut(BaseModel):
     streak_days: int
+    longest_streak: int = 0
+    xp: int = 0
+    rank_title: str = "Cadet"
+    next_rank_xp: int = 200
     total_completed: int
     total_bookmarked: int
     total_glossary_terms: int
     weekly_activity: list[dict]
     completed_articles: list[ArticleOut]
+
+
+class DailyChallengeSubmit(BaseModel):
+    score: int = Field(..., ge=0, le=5)
+    seconds_taken: int = Field(..., ge=1, le=300)
 
 
 class DashboardOut(BaseModel):

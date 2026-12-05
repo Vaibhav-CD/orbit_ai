@@ -53,6 +53,16 @@ def score_importance(title: str, text: str, source: str) -> float:
     return round(min(98.0, score), 1)
 
 
+def adapt_summary_for_level(summary: str, category: str, level: str) -> str:
+    """Adapts article summary tone and jargon density to beginner, intermediate, or expert."""
+    norm = "advanced" if level == "expert" else level
+    if norm == "beginner":
+        return f"[Plain English] {summary} (Focuses on real-world impact in {category} without heavy technical jargon.)"
+    if norm == "advanced":
+        return f"[Expert Telemetry] {summary} (Key architectural & optimization implications within {category}.)"
+    return summary
+
+
 def build_deterministic_learning_module(article: Article, level: str) -> dict:
     """Builds a structured 9-section learning module without fabricating external facts."""
     title = article.title

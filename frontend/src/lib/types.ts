@@ -1,4 +1,4 @@
-export type ExplanationLevel = "beginner" | "intermediate" | "advanced";
+export type ExplanationLevel = "beginner" | "intermediate" | "expert" | "advanced";
 
 export interface Article {
   id: number;
@@ -127,9 +127,20 @@ export interface GlossaryTerm {
 
 export interface KnowledgeStats {
   streak_days: number;
+  longest_streak: number;
+  xp: number;
+  rank_title: string;
+  next_rank_xp: number;
   total_completed: number;
   total_bookmarked: number;
   total_glossary_terms: number;
   weekly_activity: { date: string; reads: number; modules: number; quizzes: number }[];
   completed_articles: Article[];
+}
+
+export interface DailyChallengeQuestion {
+  question: string;
+  options: string[];
+  correct_index: number;
+  source: string;
 }

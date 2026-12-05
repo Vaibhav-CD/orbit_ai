@@ -15,16 +15,19 @@ import {
 } from "lucide-react";
 import { orbitApi } from "@/lib/api";
 import type { Article, ExplanationLevel, LearningModule } from "@/lib/types";
+import { useJargon } from "@/components/JargonContext";
 
 const LEVELS: { id: ExplanationLevel; label: string; desc: string }[] = [
-  { id: "beginner", label: "Beginner", desc: "Intuition & analogies" },
+  { id: "beginner", label: "Beginner", desc: "Plain English & analogies" },
   { id: "intermediate", label: "Intermediate", desc: "Engineering & tradeoffs" },
-  { id: "advanced", label: "Advanced", desc: "Architecture & math" },
+  { id: "expert", label: "Expert", desc: "Architecture & math" },
 ];
 
 export function LearningStudioView({ articleId }: { articleId: number }) {
+  const { jargonLevel, setJargonLevel } = useJargon();
   const [article, setArticle] = useState<Article | null>(null);
-  const [level, setLevel] = useState<ExplanationLevel>("intermediate");
+  const level = jargonLevel === "advanced" ? "expert" : jargonLevel;
+  const setLevel = setJargonLevel;
   const [moduleData, setModuleData] = useState<LearningModule | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

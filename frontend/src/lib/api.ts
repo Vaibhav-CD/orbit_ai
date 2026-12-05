@@ -31,13 +31,21 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 export const orbitApi = {
   getHealth: () => apiFetch<{ status: string; app: string; demo_mode: boolean; llm_provider: string }>("/api/health"),
   getCategories: () => apiFetch<{ categories: string[] }>("/api/categories"),
-  getDashboard: () => apiFetch<DashboardData>("/api/dashboard"),
-  getArticles: (params?: { category?: string; search?: string; date_range?: string; sort?: string }) => {
+  getDashboard: (level: ExplanationLevel = "intermediate") =>
+    apiFetch<DashboardData>(`/api/dashboard?level=${level}`),
+  getArticles: (params?: {
+    category?: string;
+    search?: string;
+    date_range?: string;
+    sort?: string;
+    level?: ExplanationLevel;
+  }) => {
     const q = new URLSearchParams();
     if (params?.category && params.category !== "All") q.set("category", params.category);
     if (params?.search) q.set("search", params.search);
     if (params?.date_range) q.set("date_range", params.date_range);
     if (params?.sort) q.set("sort", params.sort);
+    if (params?.level) q.set("level", params.level);
     const qs = q.toString();
     return apiFetch<Article[]>(`/api/articles${qs ? `?${qs}` : ""}`);
   },
@@ -65,6 +73,16 @@ export const orbitApi = {
       { method: "POST" }
     ),
   getKnowledgeStats: () => apiFetch<KnowledgeStats>("/api/knowledge"),
+  getDailyChallenge: () =>
+    apiFetch<{
+      time_limit_seconds: number;
+      questions: { question: string; options: string[]; correct_index: number; source: string }[];
+    }>("/api/challenge/daily"),
+  submitDailyChallenge: (score: number, secondsTaken: number) =>
+    apiFetch<{ status: string; score: number; seconds_taken: number; xp: number; rank_title: string; streak_days: number }>(
+      "/api/challenge/submit",
+      { method: "POST", body: JSON.stringify({ score, seconds_taken: secondsTaken }) }
+    ),
   getBookmarks: () => apiFetch<BookmarkItem[]>("/api/bookmarks"),
   addBookmark: (articleId: number, note?: string) =>
     apiFetch<{ status: string }>("/api/bookmarks", {

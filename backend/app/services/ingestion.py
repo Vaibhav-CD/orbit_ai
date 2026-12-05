@@ -11,13 +11,12 @@ from app.models import Article
 from app.services.intelligence import classify_category, score_importance
 
 FEED_SOURCES = [
-    {"name": "arXiv cs.AI", "url": "https://export.arxiv.org/rss/cs.AI", "default_cat": "AI research and scientific papers"},
-    {"name": "arXiv cs.LG", "url": "https://export.arxiv.org/rss/cs.LG", "default_cat": "Machine learning and deep learning"},
-    {"name": "arXiv cs.CL", "url": "https://export.arxiv.org/rss/cs.CL", "default_cat": "AI models and LLMs"},
+    {"name": "arXiv cs.AI", "url": "https://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&sortOrder=descending&max_results=5", "default_cat": "AI research and scientific papers"},
+    {"name": "arXiv cs.LG", "url": "https://export.arxiv.org/api/query?search_query=cat:cs.LG&sortBy=submittedDate&sortOrder=descending&max_results=5", "default_cat": "Machine learning and deep learning"},
+    {"name": "arXiv cs.CL", "url": "https://export.arxiv.org/api/query?search_query=cat:cs.CL&sortBy=submittedDate&sortOrder=descending&max_results=5", "default_cat": "AI models and LLMs"},
     {"name": "Hugging Face Blog", "url": "https://huggingface.co/blog/feed.xml", "default_cat": "Open-source AI"},
     {"name": "OpenAI News", "url": "https://openai.com/news/rss.xml", "default_cat": "AI models and LLMs"},
     {"name": "Google DeepMind", "url": "https://deepmind.google/blog/rss.xml", "default_cat": "AI research and scientific papers"},
-    {"name": "PyTorch Blog", "url": "https://pytorch.org/feed.xml", "default_cat": "AI engineering and infrastructure"},
     {"name": "MIT Technology Review AI", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed", "default_cat": "AI startups and business"},
     {"name": "TechCrunch AI", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "default_cat": "AI startups and business"},
 ]

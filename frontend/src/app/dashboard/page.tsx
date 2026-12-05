@@ -16,7 +16,6 @@ import {
 import { orbitApi } from "@/lib/api";
 import type { Article, DashboardData } from "@/lib/types";
 import { NewsCard } from "@/components/NewsCard";
-import { OrbitalTelemetryGraphic } from "@/components/OrbitalTelemetryGraphic";
 import { useJargon } from "@/components/JargonContext";
 
 export default function DashboardPage() {
@@ -137,13 +136,9 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Briefing + Progress + Mini Telemetry */}
+      {/* Briefing + Progress */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-4">
-          <OrbitalTelemetryGraphic demoMode={data.demo_mode} signalCount={data.top_developments.length} />
-        </section>
-
-        <section className="lg:col-span-5 rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-6 flex flex-col justify-between space-y-4">
+        <section className="lg:col-span-8 rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400">
               <Satellite className="h-3.5 w-3.5" />
@@ -161,7 +156,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <div className="lg:col-span-3 space-y-4">
+        <div className="lg:col-span-4 space-y-4">
           <section className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-5 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Daily Progress</span>

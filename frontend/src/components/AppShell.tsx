@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Newspaper,
+  Orbit,
   Radio,
   UserCheck,
   X,
@@ -29,7 +30,8 @@ const JARGON_OPTIONS: { id: ExplanationLevel; label: string; hint: string }[] = 
 ];
 
 const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/", label: "Home", icon: Orbit },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/newsroom", label: "AI Newsroom", icon: Newspaper },
   { href: "/studio", label: "Learning Studio", icon: GraduationCap },
   { href: "/tools", label: "AI Tool Explorer", icon: Compass },

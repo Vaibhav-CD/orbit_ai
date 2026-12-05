@@ -1,322 +1,138 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Cpu,
-  Flame,
-  FlaskConical,
+  BookOpen,
+  Compass,
+  FileBarChart2,
   GraduationCap,
-  RefreshCw,
+  LayoutDashboard,
+  Newspaper,
   Satellite,
-  TrendingUp,
-  Wrench,
 } from "lucide-react";
-import { orbitApi } from "@/lib/api";
-import type { Article, DashboardData } from "@/lib/types";
-import { NewsCard } from "@/components/NewsCard";
 import { OrbitalTelemetryGraphic } from "@/components/OrbitalTelemetryGraphic";
-import { useJargon } from "@/components/JargonContext";
 
-export default function DashboardPage() {
-  const { jargonLevel } = useJargon();
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState(false);
-  const [syncMsg, setSyncMsg] = useState<string | null>(null);
+const MODULES = [
+  {
+    href: "/dashboard",
+    title: "Command Briefing",
+    desc: "Today's top AI developments, trending tech, research breakthroughs, and daily progress.",
+    icon: LayoutDashboard,
+  },
+  {
+    href: "/newsroom",
+    title: "AI Newsroom",
+    desc: "10-category live feed with deduplication, importance scoring, and search.",
+    icon: Newspaper,
+  },
+  {
+    href: "/studio",
+    title: "Learning Studio",
+    desc: "9-section deep dives, math foundations, quizzes, and an AI tutor across 3 jargon levels.",
+    icon: GraduationCap,
+  },
+  {
+    href: "/tools",
+    title: "AI Tool Explorer",
+    desc: "Curated directory of ML frameworks, inference engines, LLM APIs, and agent stacks.",
+    icon: Compass,
+  },
+  {
+    href: "/reports",
+    title: "Weekly Report",
+    desc: "Synthesized intelligence cycles clearly separating factual reporting from AI forecasts.",
+    icon: FileBarChart2,
+  },
+  {
+    href: "/knowledge",
+    title: "Knowledge Base",
+    desc: "Daily streaks, XP ranks, 60s AI Blitz sprints, bookmarks, and personal AI glossary.",
+    icon: BookOpen,
+  },
+];
 
-  const loadDashboard = async () => {
-    try {
-      setError(null);
-      const res = await orbitApi.getDashboard(jargonLevel);
-      setData(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to connect to ORBIT API");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadDashboard();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jargonLevel]);
-
-  const handleToggleBookmark = async (article: Article) => {
-    try {
-      if (article.is_bookmarked) {
-        await orbitApi.removeBookmark(article.id);
-      } else {
-        await orbitApi.addBookmark(article.id);
-      }
-      await loadDashboard();
-    } catch {
-      // handled gracefully
-    }
-  };
-
-  const handleSyncFeeds = async () => {
-    setSyncing(true);
-    setSyncMsg(null);
-    try {
-      const res = await orbitApi.triggerIngest();
-      setSyncMsg(
-        `Telemetry sync: ${res.sources_checked} orbital feeds scanned — ${res.inserted} new signals acquired, ${res.duplicates_skipped} duplicates filtered.`
-      );
-      await loadDashboard();
-    } catch (err) {
-      setSyncMsg(err instanceof Error ? err.message : "Feed sync failed");
-    } finally {
-      setSyncing(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-56 rounded-xl bg-slate-900/70 border border-slate-800" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="h-52 rounded-xl bg-slate-900/70 border border-slate-800" />
-          <div className="h-52 rounded-xl bg-slate-900/70 border border-slate-800" />
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-6 space-y-3">
-        <h2 className="text-base font-semibold text-red-300">Unable to reach ORBIT Telemetry Core</h2>
-        <p className="text-sm text-zinc-300">{error || "Backend returned no data."}</p>
-        <button
-          onClick={loadDashboard}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 border border-slate-700 text-zinc-100 hover:bg-slate-800"
-        >
-          Retry Connection
-        </button>
-      </div>
-    );
-  }
-
-  const progressPct = Math.min(
-    100,
-    Math.round((data.daily_progress.today_modules / Math.max(1, data.daily_progress.daily_goal)) * 100)
-  );
-
+export default function HomePage() {
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-white">Orbital Command Briefing</h1>
-            {data.demo_mode && (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                Demo Mode ({data.llm_provider})
-              </span>
-            )}
-          </div>
-          <p className="text-sm text-zinc-400 mt-1">Stay informed. Understand deeply. Think ahead.</p>
-        </div>
-
-        <button
-          onClick={handleSyncFeeds}
-          disabled={syncing}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-200 transition-colors disabled:opacity-50 self-start"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-          {syncing ? "Scanning Orbital Feeds..." : "Sync Live Feeds"}
-        </button>
-      </div>
-
-      {syncMsg && (
-        <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-xs font-mono text-cyan-200">
-          {syncMsg}
-        </div>
-      )}
-
-      {/* Hero Row: Orbital Satellite Telemetry + Executive Briefing + Daily Progress */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-4">
-          <OrbitalTelemetryGraphic demoMode={data.demo_mode} signalCount={data.top_developments.length} />
-        </section>
-
-        <section className="lg:col-span-5 rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-6 flex flex-col justify-between space-y-4">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400">
+    <div className="space-y-10">
+      {/* Hero Section with Prominent 3D Revolving Orbit Visualization */}
+      <section className="relative rounded-2xl border border-indigo-500/25 bg-[#070914]/80 backdrop-blur-xl p-6 sm:p-8 lg:p-10 overflow-hidden space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-[11px] font-mono uppercase tracking-wider text-cyan-300">
               <Satellite className="h-3.5 w-3.5" />
-              Today&apos;s AI Briefing
+              Personal AI Intelligence &amp; Learning Platform
             </div>
-            <h2 className="text-lg font-semibold text-white leading-snug">{data.briefing_headline}</h2>
-            <ul className="space-y-2">
-              {data.briefing_points.map((pt, idx) => (
-                <li key={idx} className="text-xs sm:text-sm text-zinc-400 flex items-start gap-2.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0" />
-                  <span>{pt}</span>
-                </li>
-              ))}
-            </ul>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white">
+              ORBIT
+            </h1>
+            <p className="text-base sm:text-lg text-zinc-300">
+              Stay informed. Understand deeply. Think ahead.
+            </p>
           </div>
-        </section>
 
-        <div className="lg:col-span-3 space-y-4">
-          {/* Daily Learning Progress */}
-          <section className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Daily Progress</span>
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-400">
-                <Flame className="h-3.5 w-3.5" />
-                {data.daily_progress.streak_days}d streak
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-white">
-                {data.daily_progress.today_modules}/{data.daily_progress.daily_goal}
-              </span>
-              <span className="text-xs text-zinc-500">{data.daily_progress.total_completed} completed</span>
-            </div>
-            <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-          </section>
-
-          {/* Personalized Learning Recommendation */}
-          {data.recommended_learning && (
-            <section className="rounded-xl border border-indigo-500/35 bg-indigo-500/10 backdrop-blur-md p-5 space-y-2.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-indigo-300">
-                <GraduationCap className="h-3.5 w-3.5" />
-                Recommended Study
-              </div>
-              <p className="text-sm font-medium text-zinc-100 line-clamp-2">{data.recommended_learning.title}</p>
-              <Link
-                href={`/studio/${data.recommended_learning.id}`}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-300 hover:text-cyan-200"
-              >
-                Enter Learning Studio
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </section>
-          )}
-        </div>
-      </div>
-
-      {/* Trending Technologies */}
-      <section className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-5">
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-3">
-          <TrendingUp className="h-3.5 w-3.5 text-cyan-400" />
-          Trending Technologies
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {data.trending_technologies.map((tech) => (
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <Link
-              key={tech.name}
-              href={`/newsroom?search=${encodeURIComponent(tech.name)}`}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 text-xs text-zinc-200 transition-colors"
+              href="/dashboard"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/25 transition-all"
             >
-              <span>{tech.name}</span>
-              <span className="text-[10px] font-mono text-cyan-400">{tech.mentions}</span>
+              Enter Dashboard
+              <ArrowRight className="h-4 w-4" />
             </Link>
-          ))}
+            <Link
+              href="/studio"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium bg-slate-900/90 hover:bg-slate-800 text-zinc-200 border border-slate-700/80 transition-colors"
+            >
+              <GraduationCap className="h-4 w-4 text-cyan-400" />
+              Learning Studio
+            </Link>
+          </div>
         </div>
+
+        {/* Full-Width 3D Revolving Earth, Satellites & AI Buzzwords */}
+        <OrbitalTelemetryGraphic
+          demoMode={false}
+          signalCount={10}
+          heightClass="h-[340px] sm:h-[420px] lg:h-[460px]"
+        />
       </section>
 
-      {/* Top Important Developments */}
+      {/* Quick Navigation Grid to Remaining Pages */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">Top AI Developments</h2>
-          <Link href="/newsroom" className="text-xs text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
-            View all in Newsroom
+          <h2 className="text-sm font-mono uppercase tracking-wider text-zinc-400">
+            Explore ORBIT Modules
+          </h2>
+          <Link
+            href="/dashboard"
+            className="text-xs text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1"
+          >
+            Open Briefing Dashboard
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {data.top_developments.map((article) => (
-            <NewsCard key={article.id} article={article} onToggleBookmark={handleToggleBookmark} />
-          ))}
-        </div>
-      </section>
 
-      {/* Research Breakthroughs & New Models */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-5 space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <FlaskConical className="h-4 w-4 text-violet-400" />
-            Latest Research Breakthroughs
-          </div>
-          <div className="space-y-3">
-            {data.research_breakthroughs.map((art) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {MODULES.map((mod) => {
+            const Icon = mod.icon;
+            return (
               <Link
-                key={art.id}
-                href={`/studio/${art.id}`}
-                className="block p-3.5 rounded-lg bg-slate-900/70 border border-slate-800/80 hover:border-indigo-500/40 transition-colors"
+                key={mod.href}
+                href={mod.href}
+                className="group rounded-xl border border-slate-800/85 bg-[#0b0d16]/85 backdrop-blur-md hover:border-indigo-500/45 p-5 space-y-2.5 transition-all"
               >
-                <div className="text-sm font-medium text-zinc-100">{art.title}</div>
-                <div className="text-xs text-zinc-500 mt-1">
-                  {art.source} • Signal {Math.round(art.importance_score)}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <Icon className="h-4 w-4 text-cyan-400" />
+                    <span className="text-sm font-semibold text-white">{mod.title}</span>
+                  </div>
+                  <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-all" />
                 </div>
+                <p className="text-xs text-zinc-400 leading-relaxed">{mod.desc}</p>
               </Link>
-            ))}
-          </div>
-        </section>
-
-        <section className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-5 space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Cpu className="h-4 w-4 text-cyan-400" />
-            New Model Releases & Architectures
-          </div>
-          <div className="space-y-3">
-            {data.new_models.map((art) => (
-              <Link
-                key={art.id}
-                href={`/studio/${art.id}`}
-                className="block p-3.5 rounded-lg bg-slate-900/70 border border-slate-800/80 hover:border-cyan-500/40 transition-colors"
-              >
-                <div className="text-sm font-medium text-zinc-100">{art.title}</div>
-                <div className="text-xs text-zinc-500 mt-1">
-                  {art.source} • Signal {Math.round(art.importance_score)}
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      {/* Recently Featured AI Tools */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Wrench className="h-4 w-4 text-indigo-400" />
-            <h2 className="text-lg font-semibold text-white">Featured AI Tools & Frameworks</h2>
-          </div>
-          <Link href="/tools" className="text-xs text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
-            Explore all tools
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {data.recent_tools.map((tool) => (
-            <Link
-              key={tool.id}
-              href="/tools"
-              className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md hover:border-indigo-500/40 p-4 space-y-2 transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-zinc-100">{tool.name}</span>
-                {tool.is_open_source && (
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                    OSS
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-zinc-400 line-clamp-2">{tool.tagline}</p>
-              <div className="text-[11px] text-zinc-500">{tool.category}</div>
-            </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

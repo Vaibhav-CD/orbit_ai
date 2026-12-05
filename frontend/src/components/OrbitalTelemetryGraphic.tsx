@@ -242,9 +242,11 @@ function createBuzzwordSprite(text: string, borderColor: string): THREE.Sprite {
 export function OrbitalTelemetryGraphic({
   demoMode = false,
   signalCount = 10,
+  heightClass = "h-64 sm:h-72",
 }: {
   demoMode?: boolean;
   signalCount?: number;
+  heightClass?: string;
 }) {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
@@ -469,7 +471,7 @@ export function OrbitalTelemetryGraphic({
   }, []);
 
   return (
-    <div className="relative w-full h-64 sm:h-72 rounded-xl border border-indigo-500/25 bg-[#04060e] overflow-hidden">
+    <div className={`relative w-full ${heightClass} rounded-xl border border-indigo-500/25 bg-[#04060e] overflow-hidden`}>
       <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
       {/* Top-left telemetry HUD */}

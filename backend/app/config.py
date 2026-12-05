@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_base_url: str = ""
 
+    # Supabase Auth & Postgres
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
+
     # Pipeline
     enable_scheduler: bool = True
     ingest_interval_minutes: int = 360
@@ -25,9 +29,12 @@ class Settings(BaseSettings):
 
     @property
     def sqlalchemy_database_url(self) -> str:
-        if self.database_url.startswith("postgres://"):
-            return self.database_url.replace("postgres://", "postgresql://", 1)
-        return self.database_url
+        url = self.database_url.strip()
+        if url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql+psycopg://", 1)
+        if url.startswith("postgresql://"):
+            return url.replace("postgresql://", "postgresql+psycopg://", 1)
+        return url
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -9,12 +9,16 @@ import {
   FileBarChart2,
   GraduationCap,
   LayoutDashboard,
+  LogIn,
+  LogOut,
   Menu,
   Newspaper,
   Radio,
+  UserCheck,
   X,
 } from "lucide-react";
 import { SpaceBackground3D } from "@/components/SpaceBackground3D";
+import { useAuth } from "@/components/AuthContext";
 import { useJargon } from "@/components/JargonContext";
 import type { ExplanationLevel } from "@/lib/types";
 
@@ -61,6 +65,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { jargonLevel, setJargonLevel } = useJargon();
+  const { user, configured: supabaseReady, signIn, signUp, signOut } = useAuth();
+
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [authMsg, setAuthMsg] = useState<string | null>(null);
+  const [authBusy, setAuthBusy] = useState(false);
+
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthMsg(null);
+    const err = authMode === "signin" ? await signIn(email, password) : await signUp(email, password);
+    setAuthBusy(false);
+    if (err) {
+      setAuthMsg(err);
+    } else if (authMode === "signup") {
+      setAuthMsg("Account created! Check your email to confirm (if enabled), then sign in.");
+    } else {
+      setAuthModalOpen(false);
+      window.location.reload();
+    }
+  };
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -133,6 +161,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Radio className="h-3 w-3 animate-pulse" />
             <span>ORBITAL LINK: ONLINE</span>
           </div>
+
+          {/* Account / Supabase Auth */}
+          {user ? (
+            <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-900/70 border border-slate-800 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <UserCheck className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+                <span className="truncate text-zinc-200">{user.email}</span>
+              </div>
+              <button
+                onClick={async () => {
+                  await signOut();
+                  window.location.reload();
+                }}
+                title="Sign out"
+                className="text-zinc-400 hover:text-white shrink-0"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setAuthModalOpen(true)}
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-xs font-medium text-indigo-200 transition-colors"
+            >
+              <LogIn className="h-3.5 w-3.5" />
+              {supabaseReady ? "Sign In / Sync Account" : "Guest Mode (Configure Auth)"}
+            </button>
+          )}
+
           <div className="rounded-lg bg-slate-900/60 border border-slate-800/80 p-3">
             <p className="text-xs font-medium text-zinc-200">Stay informed.</p>
             <p className="text-xs text-zinc-400">Understand deeply. Think ahead.</p>
@@ -207,6 +264,75 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1 lg:pl-64 pt-14 lg:pt-0 min-w-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">{children}</div>
       </main>
+
+      {/* Supabase Auth Modal */}
+      {authModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setAuthModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl border border-slate-800 bg-[#0b0d16] p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-white">
+                {authMode === "signin" ? "Sign in to ORBIT" : "Create ORBIT Account"}
+              </h2>
+              <button onClick={() => setAuthModalOpen(false)} className="text-zinc-400 hover:text-white">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {!supabaseReady ? (
+              <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-3">
+                Add <code className="text-amber-200">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+                <code className="text-amber-200">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to Vercel &amp; Render to enable multi-user login.
+              </p>
+            ) : (
+              <form onSubmit={handleAuthSubmit} className="space-y-3">
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email address"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password (min 6 chars)"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-zinc-100 focus:outline-none focus:border-indigo-500"
+                />
+                {authMsg && <p className="text-xs text-cyan-300">{authMsg}</p>}
+                <button
+                  type="submit"
+                  disabled={authBusy}
+                  className="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium disabled:opacity-50"
+                >
+                  {authBusy ? "Please wait..." : authMode === "signin" ? "Sign In" : "Create Account"}
+                </button>
+              </form>
+            )}
+
+            <div className="text-center text-xs text-zinc-400">
+              {authMode === "signin" ? (
+                <button onClick={() => setAuthMode("signup")} className="text-cyan-400 hover:underline">
+                  Need an account? Sign up
+                </button>
+              ) : (
+                <button onClick={() => setAuthMode("signin")} className="text-cyan-400 hover:underline">
+                  Already have an account? Sign in
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

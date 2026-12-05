@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
+import { AuthProvider } from "@/components/AuthContext";
 import { JargonProvider } from "@/components/JargonContext";
 import { PwaRegister } from "@/components/PwaRegister";
 
@@ -42,11 +43,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}>
       <body className="min-h-full bg-[#05060b] text-zinc-100">
         <PwaRegister />
-        <JargonProvider>
-          <Suspense fallback={<div className="min-h-screen bg-[#05060b]" />}>
-            <AppShell>{children}</AppShell>
-          </Suspense>
-        </JargonProvider>
+        <AuthProvider>
+          <JargonProvider>
+            <Suspense fallback={<div className="min-h-screen bg-[#05060b]" />}>
+              <AppShell>{children}</AppShell>
+            </Suspense>
+          </JargonProvider>
+        </AuthProvider>
       </body>
     </html>
   );

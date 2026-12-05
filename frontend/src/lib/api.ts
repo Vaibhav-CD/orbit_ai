@@ -9,14 +9,27 @@ import type {
   ToolItem,
   WeeklyReport,
 } from "./types";
+import { getSupabaseClient } from "./supabase";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const authHeaders: Record<string, string> = {};
+  if (typeof window !== "undefined") {
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.access_token) {
+        authHeaders["Authorization"] = `Bearer ${data.session.access_token}`;
+      }
+    }
+  }
+
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
+      ...authHeaders,
       ...(init?.headers || {}),
     },
     cache: "no-store",

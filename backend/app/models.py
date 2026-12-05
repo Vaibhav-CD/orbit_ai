@@ -98,9 +98,11 @@ class WeeklyReport(Base):
 
 class Bookmark(Base):
     __tablename__ = "bookmarks"
+    __table_args__ = (UniqueConstraint("user_id", "article_id", name="uq_bookmark_user_article"),)
 
     id = Column(Integer, primary_key=True, index=True)
-    article_id = Column(Integer, ForeignKey("articles.id", ondelete="CASCADE"), unique=True, nullable=False)
+    user_id = Column(String(120), nullable=False, default="public", index=True)
+    article_id = Column(Integer, ForeignKey("articles.id", ondelete="CASCADE"), nullable=False)
     note = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
 
@@ -109,9 +111,11 @@ class Bookmark(Base):
 
 class LearningProgress(Base):
     __tablename__ = "learning_progress"
+    __table_args__ = (UniqueConstraint("user_id", "article_id", name="uq_progress_user_article"),)
 
     id = Column(Integer, primary_key=True, index=True)
-    article_id = Column(Integer, ForeignKey("articles.id", ondelete="CASCADE"), unique=True, nullable=False)
+    user_id = Column(String(120), nullable=False, default="public", index=True)
+    article_id = Column(Integer, ForeignKey("articles.id", ondelete="CASCADE"), nullable=False)
     level_completed = Column(String(32), nullable=False, default="beginner")
     quiz_score = Column(Integer, nullable=True)
     completed_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
@@ -121,9 +125,11 @@ class LearningProgress(Base):
 
 class GlossaryTerm(Base):
     __tablename__ = "glossary_terms"
+    __table_args__ = (UniqueConstraint("user_id", "term", name="uq_glossary_user_term"),)
 
     id = Column(Integer, primary_key=True, index=True)
-    term = Column(String(200), unique=True, nullable=False)
+    user_id = Column(String(120), nullable=False, default="public", index=True)
+    term = Column(String(200), nullable=False)
     definition = Column(Text, nullable=False)
     category = Column(String(120), nullable=False, default="General AI")
     source_article_id = Column(Integer, ForeignKey("articles.id", ondelete="SET NULL"), nullable=True)
@@ -132,9 +138,11 @@ class GlossaryTerm(Base):
 
 class DailyActivity(Base):
     __tablename__ = "daily_activity"
+    __table_args__ = (UniqueConstraint("user_id", "activity_date", name="uq_activity_user_date"),)
 
     id = Column(Integer, primary_key=True, index=True)
-    activity_date = Column(String(10), unique=True, nullable=False)  # YYYY-MM-DD
+    user_id = Column(String(120), nullable=False, default="public", index=True)
+    activity_date = Column(String(10), nullable=False)  # YYYY-MM-DD
     articles_read = Column(Integer, nullable=False, default=0)
     modules_completed = Column(Integer, nullable=False, default=0)
     quizzes_passed = Column(Integer, nullable=False, default=0)

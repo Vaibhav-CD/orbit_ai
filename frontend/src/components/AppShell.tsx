@@ -7,6 +7,7 @@ import {
   BookOpen,
   Compass,
   FileBarChart2,
+  Flame,
   GraduationCap,
   LayoutDashboard,
   LogIn,
@@ -21,6 +22,7 @@ import {
 import { SpaceBackground3D } from "@/components/SpaceBackground3D";
 import { useAuth } from "@/components/AuthContext";
 import { useJargon } from "@/components/JargonContext";
+import { orbitApi } from "@/lib/api";
 import type { ExplanationLevel } from "@/lib/types";
 
 const JARGON_OPTIONS: { id: ExplanationLevel; label: string; hint: string }[] = [
@@ -75,6 +77,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [password, setPassword] = useState("");
   const [authMsg, setAuthMsg] = useState<string | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
+  const [streakInfo, setStreakInfo] = useState<{ streak: number; xp: number; rank: string } | null>(null);
+
+  React.useEffect(() => {
+    orbitApi
+      .getKnowledgeStats()
+      .then((s) => setStreakInfo({ streak: s.streak_days, xp: s.xp, rank: s.rank_title }))
+      .catch(() => {});
+  }, [pathname]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,6 +145,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-slate-800/80 space-y-3">
+          {streakInfo && (
+            <Link
+              href="/knowledge"
+              className="flex items-center justify-between px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/25 hover:border-amber-400/50 transition-colors"
+            >
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-300">
+                <Flame className="h-3.5 w-3.5" />
+                {streakInfo.streak}d streak
+              </span>
+              <span className="text-[11px] font-mono text-cyan-300">{streakInfo.xp} XP</span>
+            </Link>
+          )}
+
           {/* Global Jargon / Language Level Selector */}
           <div className="rounded-lg bg-slate-900/70 border border-slate-800/90 p-2.5 space-y-2">
             <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-zinc-400">

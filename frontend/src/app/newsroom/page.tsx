@@ -35,6 +35,11 @@ function NewsroomContent() {
   const [loading, setLoading] = useState(true);
   const [ingesting, setIngesting] = useState(false);
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+  const [sources, setSources] = useState<{ name: string; default_cat: string }[]>([]);
+
+  useEffect(() => {
+    orbitApi.getSources().then(setSources).catch(() => {});
+  }, []);
 
   const fetchArticles = useCallback(async () => {
     setLoading(true);
@@ -99,6 +104,20 @@ function NewsroomContent() {
       {statusBanner && (
         <div className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-xs text-zinc-200">
           {statusBanner}
+        </div>
+      )}
+
+      {sources.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
+          <span className="font-mono uppercase tracking-wider text-zinc-500 mr-1">Tracked Feeds:</span>
+          {sources.map((s) => (
+            <span
+              key={s.name}
+              className="px-2 py-0.5 rounded bg-slate-900/80 border border-slate-800 text-zinc-300"
+            >
+              {s.name}
+            </span>
+          ))}
         </div>
       )}
 

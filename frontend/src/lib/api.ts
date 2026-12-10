@@ -44,6 +44,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 export const orbitApi = {
   getHealth: () => apiFetch<{ status: string; app: string; demo_mode: boolean; llm_provider: string }>("/api/health"),
   getCategories: () => apiFetch<{ categories: string[] }>("/api/categories"),
+  getSources: () => apiFetch<{ name: string; default_cat: string }[]>("/api/sources"),
   getDashboard: (level: ExplanationLevel = "intermediate") =>
     apiFetch<DashboardData>(`/api/dashboard?level=${level}`),
   getArticles: (params?: {

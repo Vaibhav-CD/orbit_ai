@@ -35,7 +35,7 @@ from app.schemas import (
     ToolOut,
     WeeklyReportOut,
 )
-from app.services.ingestion import run_ingestion_pipeline
+from app.services.ingestion import FEED_SOURCES, run_ingestion_pipeline
 from app.services.intelligence import (
     CATEGORIES,
     adapt_summary_for_level,
@@ -170,6 +170,11 @@ def health():
 @router.get("/categories")
 def list_categories():
     return {"categories": CATEGORIES}
+
+
+@router.get("/sources")
+def list_sources():
+    return [{"name": s["name"], "default_cat": s["default_cat"]} for s in FEED_SOURCES]
 
 
 @router.get("/dashboard", response_model=DashboardOut)

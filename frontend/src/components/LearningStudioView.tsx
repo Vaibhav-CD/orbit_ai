@@ -7,9 +7,12 @@ import {
   Bookmark,
   BookOpen,
   Bot,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   HelpCircle,
+  Plus,
   Send,
   Sparkles,
 } from "lucide-react";
@@ -42,6 +45,32 @@ export function LearningStudioView({ articleId }: { articleId: number }) {
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState(false);
   const [chatHistory, setChatHistory] = useState<{ q: string; a: string; demo: boolean }[]>([]);
+
+  // Quick Copy & Glossary state
+  const [copied, setCopied] = useState(false);
+  const [showGlossaryForm, setShowGlossaryForm] = useState(false);
+  const [termName, setTermName] = useState("");
+  const [termDef, setTermDef] = useState("");
+  const [termSaved, setTermSaved] = useState(false);
+
+  const handleCopyBrief = async () => {
+    if (!article || !moduleData) return;
+    const text = `# ${article.title}\nSource: ${article.source} (${article.source_url})\n\n## What happened?\n${moduleData.what_happened}\n\n## Why does it matter?\n${moduleData.why_it_matters}`;
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleSaveTerm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!article || !termName.trim() || !termDef.trim()) return;
+    await orbitApi.addGlossaryTerm({ term: termName, definition: termDef, category: article.category });
+    setTermName("");
+    setTermDef("");
+    setShowGlossaryForm(false);
+    setTermSaved(true);
+    window.setTimeout(() => setTermSaved(false), 2500);
+  };
 
   useEffect(() => {
     let active = true;
@@ -161,7 +190,21 @@ export function LearningStudioView({ articleId }: { articleId: number }) {
           <ArrowLeft className="h-3.5 w-3.5" />
           All Learning Modules
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleCopyBrief}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 border border-zinc-800 text-zinc-300 hover:border-zinc-700"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? "Copied Brief" : "Copy Brief"}
+          </button>
+          <button
+            onClick={() => setShowGlossaryForm((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 border border-zinc-800 text-zinc-300 hover:border-zinc-700"
+          >
+            <Plus className="h-3.5 w-3.5 text-cyan-400" />
+            Save to Glossary
+          </button>
           <button
             onClick={handleToggleBookmark}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
@@ -184,6 +227,42 @@ export function LearningStudioView({ articleId }: { articleId: number }) {
           </a>
         </div>
       </div>
+
+      {termSaved && (
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+          Saved concept to your Personal AI Glossary.
+        </div>
+      )}
+
+      {showGlossaryForm && (
+        <form
+          onSubmit={handleSaveTerm}
+          className="rounded-xl border border-cyan-500/30 bg-[#0b0d16] p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5"
+        >
+          <input
+            type="text"
+            required
+            value={termName}
+            onChange={(e) => setTermName(e.target.value)}
+            placeholder="Concept name (e.g. RLVR)"
+            className="sm:col-span-4 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-zinc-100 focus:outline-none focus:border-cyan-500"
+          />
+          <input
+            type="text"
+            required
+            value={termDef}
+            onChange={(e) => setTermDef(e.target.value)}
+            placeholder="Short definition in your own words..."
+            className="sm:col-span-6 px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-zinc-100 focus:outline-none focus:border-cyan-500"
+          />
+          <button
+            type="submit"
+            className="sm:col-span-2 px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-medium"
+          >
+            Save Term
+          </button>
+        </form>
+      )}
 
       {/* Article Header + Level Selector */}
       <header className="rounded-xl border border-zinc-800/90 bg-gradient-to-br from-[#121218] to-[#0d0d10] p-6 space-y-5">

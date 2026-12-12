@@ -25,7 +25,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     }
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
+  const requestInit: RequestInit = {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -33,7 +33,15 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers || {}),
     },
     cache: "no-store",
-  });
+  };
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, requestInit);
+  } catch {
+    await new Promise((r) => setTimeout(r, 1500));
+    res = await fetch(`${API_BASE}${path}`, requestInit);
+  }
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`API ${res.status}: ${text || res.statusText}`);

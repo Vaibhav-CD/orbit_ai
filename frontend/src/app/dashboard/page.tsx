@@ -22,6 +22,7 @@ export default function DashboardPage() {
   const { jargonLevel } = useJargon();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [slowWake, setSlowWake] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
@@ -39,7 +40,8 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    loadDashboard();
+    const timer = window.setTimeout(() => setSlowWake(true), 3500);
+    loadDashboard().finally(() => window.clearTimeout(timer));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jargonLevel]);
 
@@ -74,11 +76,18 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-56 rounded-xl bg-slate-900/70 border border-slate-800" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="h-52 rounded-xl bg-slate-900/70 border border-slate-800" />
-          <div className="h-52 rounded-xl bg-slate-900/70 border border-slate-800" />
+      <div className="space-y-6">
+        {slowWake && (
+          <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-4 py-3 text-xs font-mono text-cyan-200">
+            Waking up ORBIT orbital backend (free-tier cold start can take ~30s)...
+          </div>
+        )}
+        <div className="space-y-6 animate-pulse">
+          <div className="h-56 rounded-xl bg-slate-900/70 border border-slate-800" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="h-52 rounded-xl bg-slate-900/70 border border-slate-800" />
+            <div className="h-52 rounded-xl bg-slate-900/70 border border-slate-800" />
+          </div>
         </div>
       </div>
     );

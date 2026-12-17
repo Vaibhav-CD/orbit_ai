@@ -22,19 +22,19 @@ export function NewsCard({ article, onToggleBookmark }: NewsCardProps) {
     score >= 92
       ? "text-emerald-300 bg-emerald-500/10 border-emerald-500/30"
       : score >= 85
-      ? "text-cyan-300 bg-cyan-500/10 border-cyan-500/30"
-      : "text-zinc-300 bg-white/[0.04] border-white/10";
+      ? "text-indigo-300 bg-[var(--accent-soft)] border-[var(--border-accent)]"
+      : "text-[var(--text-secondary)] bg-white/[0.04] border-[var(--border-card)]";
 
   return (
-    <article className="group rounded-2xl bento-card p-5 flex flex-col justify-between gap-4">
+    <article className="group rounded-2xl surface-card spring-interactive hover:border-[var(--border-accent)] p-5 flex flex-col justify-between gap-4">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-500/10 text-indigo-200 border border-indigo-400/20">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--accent-soft)] text-indigo-200 border border-[var(--border-accent)]">
             {article.category}
           </span>
           <div className="flex items-center gap-2">
             {article.is_completed && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-medium">
+              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-300 font-medium">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Learned
               </span>
@@ -47,30 +47,30 @@ export function NewsCard({ article, onToggleBookmark }: NewsCardProps) {
         </div>
 
         <div>
-          <h3 className="text-base font-semibold text-zinc-100 leading-snug group-hover:text-white transition-colors">
+          <h3 className="text-base font-semibold text-[var(--text-primary)] leading-snug">
             {article.title}
           </h3>
-          <div className="mt-1.5 flex items-center gap-2 text-xs text-zinc-500">
-            <span className="text-zinc-300 font-medium">{article.source}</span>
+          <div className="mt-1.5 flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span className="text-[var(--text-secondary)] font-medium">{article.source}</span>
             <span>•</span>
             <time dateTime={article.published_at}>{dateStr}</time>
             {article.is_demo && (
               <>
                 <span>•</span>
-                <span className="text-amber-400/90 font-mono text-[10px] uppercase tracking-wide">Demo</span>
+                <span className="text-amber-300 font-mono text-[10px] uppercase tracking-wide">Demo</span>
               </>
             )}
           </div>
         </div>
 
-        <p className="text-sm text-zinc-400 leading-relaxed line-clamp-2">{article.summary}</p>
+        <p className="text-sm text-[var(--text-secondary)] leading-relaxed line-clamp-2">{article.summary}</p>
       </div>
 
-      <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-2">
+      <div className="pt-3 border-t border-[var(--border-card)] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Link
             href={`/studio/${article.id}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/25 transition-colors"
+            className="spring-interactive inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white"
           >
             <GraduationCap className="h-3.5 w-3.5" />
             Deep dive
@@ -79,7 +79,7 @@ export function NewsCard({ article, onToggleBookmark }: NewsCardProps) {
             href={article.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08] transition-colors"
+            className="spring-interactive inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[var(--surface-elevated)] hover:bg-white/[0.08] text-[var(--text-secondary)] border border-[var(--border-card)]"
           >
             Read more
             <ExternalLink className="h-3 w-3" />
@@ -90,10 +90,10 @@ export function NewsCard({ article, onToggleBookmark }: NewsCardProps) {
           <button
             onClick={() => onToggleBookmark(article)}
             title={article.is_bookmarked ? "Remove bookmark" : "Bookmark article"}
-            className={`p-2 rounded-xl border transition-colors ${
+            className={`spring-interactive p-2 rounded-xl border ${
               article.is_bookmarked
-                ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                : "bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-zinc-200 hover:border-white/20"
+                ? "bg-amber-500/15 border-amber-500/35 text-amber-300"
+                : "bg-[var(--surface-elevated)] border-[var(--border-card)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Bookmark className={`h-3.5 w-3.5 ${article.is_bookmarked ? "fill-current" : ""}`} />

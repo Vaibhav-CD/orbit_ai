@@ -147,17 +147,17 @@ export default function DashboardPage() {
 
       {/* Briefing + Progress */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <section className="lg:col-span-8 rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-6 flex flex-col justify-between space-y-4">
+        <section className="lg:col-span-8 rounded-2xl surface-card p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
-            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400">
+            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-indigo-300">
               <Satellite className="h-3.5 w-3.5" />
               Today&apos;s AI Briefing
             </div>
-            <h2 className="text-lg font-semibold text-white leading-snug">{data.briefing_headline}</h2>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)] leading-snug">{data.briefing_headline}</h2>
             <ul className="space-y-2">
               {data.briefing_points.map((pt, idx) => (
-                <li key={idx} className="text-xs sm:text-sm text-zinc-400 flex items-start gap-2.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0" />
+                <li key={idx} className="text-xs sm:text-sm text-[var(--text-secondary)] flex items-start gap-2.5">
+                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[var(--accent)] shrink-0" />
                   <span>{pt}</span>
                 </li>
               ))}
@@ -166,38 +166,38 @@ export default function DashboardPage() {
         </section>
 
         <div className="lg:col-span-4 space-y-4">
-          <section className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-5 space-y-3">
+          <section className="rounded-2xl surface-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Daily Progress</span>
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-400">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">Daily Progress</span>
+              <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-300">
                 <Flame className="h-3.5 w-3.5" />
                 {data.daily_progress.streak_days}d streak
               </span>
             </div>
             <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-semibold text-white">
+              <span className="text-2xl font-semibold text-[var(--text-primary)]">
                 {data.daily_progress.today_modules}/{data.daily_progress.daily_goal}
               </span>
-              <span className="text-xs text-zinc-500">{data.daily_progress.total_completed} completed</span>
+              <span className="text-xs text-[var(--text-muted)]">{data.daily_progress.total_completed} completed</span>
             </div>
-            <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div className="h-2 rounded-full bg-[var(--surface-elevated)] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all"
+                className="h-full bg-[var(--accent)] transition-all"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
           </section>
 
           {data.recommended_learning && (
-            <section className="rounded-xl border border-indigo-500/35 bg-indigo-500/10 backdrop-blur-md p-5 space-y-2.5">
+            <section className="rounded-2xl surface-card border-[var(--border-accent)] p-5 space-y-2.5">
               <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-indigo-300">
                 <GraduationCap className="h-3.5 w-3.5" />
                 Recommended Study
               </div>
-              <p className="text-sm font-medium text-zinc-100 line-clamp-2">{data.recommended_learning.title}</p>
+              <p className="text-sm font-medium text-[var(--text-primary)] line-clamp-2">{data.recommended_learning.title}</p>
               <Link
                 href={`/studio/${data.recommended_learning.id}`}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-300 hover:text-cyan-200"
+                className="spring-interactive inline-flex items-center gap-1.5 text-xs font-medium text-indigo-300 hover:text-indigo-200"
               >
                 Enter Learning Studio
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -208,9 +208,9 @@ export default function DashboardPage() {
       </div>
 
       {/* Trending Technologies */}
-      <section className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-5">
-        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-zinc-400 mb-3">
-          <TrendingUp className="h-3.5 w-3.5 text-cyan-400" />
+      <section className="rounded-2xl surface-card p-5">
+        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] mb-3">
+          <TrendingUp className="h-3.5 w-3.5 text-indigo-400" />
           Trending Technologies
         </div>
         <div className="flex flex-wrap gap-2">
@@ -218,10 +218,10 @@ export default function DashboardPage() {
             <Link
               key={tech.name}
               href={`/newsroom?search=${encodeURIComponent(tech.name)}`}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 hover:border-cyan-500/40 text-xs text-zinc-200 transition-colors"
+              className="spring-interactive inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-card)] hover:border-[var(--border-accent)] text-xs text-[var(--text-primary)]"
             >
               <span>{tech.name}</span>
-              <span className="text-[10px] font-mono text-cyan-400">{tech.mentions}</span>
+              <span className="text-[10px] font-mono text-indigo-300">{tech.mentions}</span>
             </Link>
           ))}
         </div>
@@ -245,9 +245,9 @@ export default function DashboardPage() {
 
       {/* Research Breakthroughs & New Models */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-5 space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <FlaskConical className="h-4 w-4 text-violet-400" />
+        <section className="rounded-2xl surface-card p-5 space-y-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <FlaskConical className="h-4 w-4 text-indigo-400" />
             Latest Research Breakthroughs
           </div>
           <div className="space-y-3">
@@ -255,10 +255,10 @@ export default function DashboardPage() {
               <Link
                 key={art.id}
                 href={`/studio/${art.id}`}
-                className="block p-3.5 rounded-lg bg-slate-900/70 border border-slate-800/80 hover:border-indigo-500/40 transition-colors"
+                className="block p-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-card)] spring-interactive hover:border-[var(--border-accent)]"
               >
-                <div className="text-sm font-medium text-zinc-100">{art.title}</div>
-                <div className="text-xs text-zinc-500 mt-1">
+                <div className="text-sm font-medium text-[var(--text-primary)]">{art.title}</div>
+                <div className="text-xs text-[var(--text-muted)] mt-1">
                   {art.source} • Signal {Math.round(art.importance_score)}
                 </div>
               </Link>
@@ -266,9 +266,9 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md p-5 space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Cpu className="h-4 w-4 text-cyan-400" />
+        <section className="rounded-2xl surface-card p-5 space-y-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <Cpu className="h-4 w-4 text-indigo-400" />
             New Model Releases & Architectures
           </div>
           <div className="space-y-3">
@@ -276,10 +276,10 @@ export default function DashboardPage() {
               <Link
                 key={art.id}
                 href={`/studio/${art.id}`}
-                className="block p-3.5 rounded-lg bg-slate-900/70 border border-slate-800/80 hover:border-cyan-500/40 transition-colors"
+                className="block p-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border-card)] spring-interactive hover:border-[var(--border-accent)]"
               >
-                <div className="text-sm font-medium text-zinc-100">{art.title}</div>
-                <div className="text-xs text-zinc-500 mt-1">
+                <div className="text-sm font-medium text-[var(--text-primary)]">{art.title}</div>
+                <div className="text-xs text-[var(--text-muted)] mt-1">
                   {art.source} • Signal {Math.round(art.importance_score)}
                 </div>
               </Link>
@@ -293,9 +293,9 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Wrench className="h-4 w-4 text-indigo-400" />
-            <h2 className="text-lg font-semibold text-white">Featured AI Tools & Frameworks</h2>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">Featured AI Tools & Frameworks</h2>
           </div>
-          <Link href="/tools" className="text-xs text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1">
+          <Link href="/tools" className="text-xs text-indigo-300 hover:text-indigo-200 inline-flex items-center gap-1">
             Explore all tools
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -305,7 +305,7 @@ export default function DashboardPage() {
             <Link
               key={tool.id}
               href="/tools"
-              className="rounded-xl border border-slate-800/90 bg-[#0b0d16]/85 backdrop-blur-md hover:border-indigo-500/40 p-4 space-y-2 transition-colors"
+              className="rounded-2xl surface-card spring-interactive hover:border-[var(--border-accent)] p-4 space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-zinc-100">{tool.name}</span>

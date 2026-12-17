@@ -20,66 +20,60 @@ const MODULES = [
     title: "Command Briefing",
     desc: "Today's top AI developments, trending tech, research breakthroughs, and daily progress.",
     icon: LayoutDashboard,
-    accent: "from-indigo-500/20 to-cyan-500/10 text-cyan-300",
   },
   {
     href: "/newsroom",
     title: "AI Newsroom",
     desc: "10-category live feed with deduplication, signal scoring, and instant search.",
     icon: Newspaper,
-    accent: "from-cyan-500/20 to-emerald-500/10 text-emerald-300",
   },
   {
     href: "/studio",
     title: "Learning Studio",
     desc: "9-section deep dives, math foundations, quizzes, and an AI tutor across 3 jargon levels.",
     icon: GraduationCap,
-    accent: "from-violet-500/20 to-indigo-500/10 text-indigo-300",
   },
   {
     href: "/tools",
     title: "AI Tool Explorer",
     desc: "Curated directory of ML frameworks, inference engines, LLM APIs, and agent stacks.",
     icon: Compass,
-    accent: "from-sky-500/20 to-indigo-500/10 text-sky-300",
   },
   {
     href: "/reports",
     title: "Weekly Report",
     desc: "Synthesized intelligence cycles clearly separating factual reporting from AI forecasts.",
     icon: FileBarChart2,
-    accent: "from-amber-500/20 to-orange-500/10 text-amber-300",
   },
   {
     href: "/knowledge",
     title: "Knowledge Base",
     desc: "Daily streaks, XP ranks, 60s AI Blitz sprints, bookmarks, and personal AI glossary.",
     icon: BookOpen,
-    accent: "from-emerald-500/20 to-cyan-500/10 text-emerald-300",
   },
 ];
 
 export default function HomePage() {
   return (
     <div className="space-y-10">
-      {/* Next-Gen Spatial Bento Hero */}
-      <section className="relative rounded-3xl glass-panel p-6 sm:p-8 lg:p-10 overflow-hidden">
+      {/* Crisp Opaque Hero Container (no blur behind dense text) */}
+      <section className="relative rounded-3xl surface-card p-6 sm:p-8 lg:p-10 overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Editorial Column */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-mono uppercase tracking-wider text-cyan-300">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] border border-[var(--border-accent)] text-[11px] font-mono uppercase tracking-wider text-indigo-300">
               <Sparkles className="h-3 w-3" />
-              Next-Gen AI Intelligence
+              Personal AI Intelligence
             </div>
 
             <div className="space-y-3">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight bg-gradient-to-br from-white via-zinc-100 to-indigo-300 bg-clip-text text-transparent">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[var(--text-primary)]">
                 ORBIT
               </h1>
-              <p className="text-base sm:text-lg text-zinc-300 leading-relaxed">
+              <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
                 Stay informed. Understand deeply. Think ahead.
               </p>
-              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
                 Your personal AI command center combining live research feeds, 3-level first-principles learning, and daily mastery sprints.
               </p>
             </div>
@@ -87,33 +81,32 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-medium bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white shadow-lg shadow-indigo-500/25 transition-all"
+                className="spring-interactive inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white shadow-lg shadow-indigo-500/20"
               >
                 Enter Dashboard
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/studio"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-medium bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 border border-white/10 transition-colors"
+                className="spring-interactive inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-medium bg-[var(--surface-elevated)] hover:bg-white/[0.08] text-[var(--text-primary)] border border-[var(--border-card)]"
               >
-                <GraduationCap className="h-4 w-4 text-cyan-400" />
+                <GraduationCap className="h-4 w-4 text-indigo-400" />
                 Learning Studio
               </Link>
             </div>
 
-            {/* Compact Telemetry Highlights */}
             <div className="grid grid-cols-3 gap-2.5 pt-2">
-              <div className="rounded-2xl bg-black/30 border border-white/[0.06] p-3">
-                <div className="text-lg font-semibold text-white">8+</div>
-                <div className="text-[11px] text-zinc-400">Live Feeds</div>
+              <div className="rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-card)] p-3">
+                <div className="text-lg font-semibold text-[var(--text-primary)]">8+</div>
+                <div className="text-[11px] text-[var(--text-muted)]">Live Feeds</div>
               </div>
-              <div className="rounded-2xl bg-black/30 border border-white/[0.06] p-3">
-                <div className="text-lg font-semibold text-white">3</div>
-                <div className="text-[11px] text-zinc-400">Jargon Levels</div>
+              <div className="rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-card)] p-3">
+                <div className="text-lg font-semibold text-[var(--text-primary)]">3</div>
+                <div className="text-[11px] text-[var(--text-muted)]">Jargon Levels</div>
               </div>
-              <div className="rounded-2xl bg-black/30 border border-white/[0.06] p-3">
-                <div className="text-lg font-semibold text-white">60s</div>
-                <div className="text-[11px] text-zinc-400">AI Blitz</div>
+              <div className="rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-card)] p-3">
+                <div className="text-lg font-semibold text-[var(--text-primary)]">60s</div>
+                <div className="text-[11px] text-[var(--text-muted)]">AI Blitz</div>
               </div>
             </div>
           </div>
@@ -129,15 +122,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Bento Module Grid */}
+      {/* Primary Module Cards (Opaque High-Contrast Surfaces) */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-zinc-400">
+          <h2 className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--text-muted)]">
             Explore Modules
           </h2>
           <Link
             href="/dashboard"
-            className="text-xs text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1"
+            className="text-xs text-indigo-300 hover:text-indigo-200 inline-flex items-center gap-1"
           >
             Open Briefing
             <ArrowRight className="h-3.5 w-3.5" />
@@ -151,18 +144,18 @@ export default function HomePage() {
               <Link
                 key={mod.href}
                 href={mod.href}
-                className="group rounded-2xl bento-card p-5 space-y-3"
+                className="group rounded-2xl surface-card spring-interactive hover:border-[var(--border-accent)] p-5 space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className={`h-9 w-9 rounded-xl bg-gradient-to-br ${mod.accent} border border-white/10 flex items-center justify-center`}>
+                    <div className="h-9 w-9 rounded-xl bg-[var(--accent-soft)] border border-[var(--border-accent)] text-indigo-300 flex items-center justify-center">
                       <Icon className="h-4 w-4" />
                     </div>
-                    <span className="text-sm font-semibold text-white">{mod.title}</span>
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">{mod.title}</span>
                   </div>
-                  <ArrowRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-cyan-300 group-hover:translate-x-0.5 transition-all" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)] group-hover:text-indigo-300 transition-colors" />
                 </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">{mod.desc}</p>
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{mod.desc}</p>
               </Link>
             );
           })}

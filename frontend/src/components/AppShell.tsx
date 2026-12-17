@@ -119,17 +119,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative min-h-screen bg-[#04050a] text-zinc-100 flex">
-      {/* 3D Starfield + Deep Space Aurora Layer */}
+      {/* 3D Starfield + Deep Space Grid Layer */}
       <SpaceBackground3D />
-      <div className="pointer-events-none fixed inset-0 -z-10 space-grid-bg animate-aurora" />
+      <div className="pointer-events-none fixed inset-0 -z-10 space-grid-bg" />
 
-      {/* Desktop Floating Glass Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-3 lg:left-3 rounded-2xl glass-panel z-30 overflow-hidden">
-        <div className="h-16 px-5 flex items-center gap-3 border-b border-white/[0.07]">
+      {/* Desktop Floating Liquid-Glass Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-3 lg:left-3 rounded-2xl liquid-glass z-30 overflow-hidden">
+        <div className="h-16 px-5 flex items-center gap-3 border-b border-[var(--border-hairline)]">
           <MiniOrbitLogo />
           <div>
-            <div className="text-sm font-semibold tracking-[0.22em] text-white">ORBIT</div>
-            <div className="text-[10px] font-mono uppercase tracking-wider text-cyan-400/90">Spatial AI Intel</div>
+            <div className="text-sm font-semibold tracking-[0.22em] text-[var(--text-primary)]">ORBIT</div>
+            <div className="text-[10px] font-mono uppercase tracking-wider text-indigo-300">Spatial AI Intel</div>
           </div>
         </div>
 
@@ -141,13 +141,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`group flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                className={`group spring-interactive flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium ${
                   active
-                    ? "bg-gradient-to-r from-indigo-500/20 to-cyan-500/10 text-white border border-indigo-400/35 shadow-[0_0_24px_-10px_rgba(99,102,241,0.85)]"
-                    : "text-zinc-400 hover:text-white hover:bg-white/[0.04] border border-transparent"
+                    ? "bg-[var(--accent-soft)] text-[var(--text-primary)] border border-[var(--border-accent)]"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/[0.04] border border-transparent"
                 }`}
               >
-                <Icon className={`h-4 w-4 transition-colors ${active ? "text-cyan-300" : "text-zinc-500 group-hover:text-zinc-300"}`} />
+                <Icon className={`h-4 w-4 ${active ? "text-indigo-400" : "text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"}`} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -222,26 +222,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile Topbar */}
-      <div className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 bg-[#060811]/90 backdrop-blur-xl border-b border-white/[0.08] px-4 flex items-center justify-between">
+      {/* Mobile Topbar (Liquid Glass) */}
+      <div className="lg:hidden fixed top-0 inset-x-0 z-40 h-14 liquid-glass border-x-0 border-t-0 px-4 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
           <MiniOrbitLogo />
           <span className="text-sm font-semibold tracking-[0.2em]">ORBIT</span>
         </Link>
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.06]"
+          className="spring-interactive p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/[0.06]"
           aria-label="Toggle navigation"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer with Dimming Scrim */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-30 bg-black/75 backdrop-blur-sm pt-14" onClick={() => setMobileOpen(false)}>
+        <div
+          className="lg:hidden fixed inset-0 z-30 bg-[var(--surface-scrim)] pt-14"
+          onClick={() => setMobileOpen(false)}
+        >
           <nav
-            className="bg-[#070913]/95 border-b border-white/10 p-3 space-y-1"
+            className="liquid-glass border-x-0 border-t-0 p-3 space-y-1"
             onClick={(e) => e.stopPropagation()}
           >
             {NAV_ITEMS.map((item) => {
@@ -288,16 +291,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area with Modern Command Header */}
       <main className="flex-1 lg:pl-[17.5rem] pt-14 lg:pt-0 min-w-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-7 space-y-6">
-          {/* Desktop Top Command Bar */}
-          <header className="hidden lg:flex items-center justify-between gap-4 px-4 py-2.5 rounded-2xl glass-panel">
+          {/* Desktop Docked Liquid-Glass Command Bar */}
+          <header className="hidden lg:flex items-center justify-between gap-4 px-4 py-2.5 rounded-2xl liquid-glass sticky top-3 z-20">
             <form onSubmit={handleQuickSearch} className="relative flex-1 max-w-md">
-              <Search className="h-3.5 w-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={quickSearch}
                 onChange={(e) => setQuickSearch(e.target.value)}
                 placeholder="Search AI breakthroughs, models, papers..."
-                className="w-full pl-9 pr-4 py-1.5 rounded-xl bg-black/30 border border-white/[0.06] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-indigo-400/50"
+                className="spring-interactive w-full pl-9 pr-4 py-1.5 rounded-xl bg-black/35 border border-[var(--border-hairline)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--border-accent)]"
               />
             </form>
 
@@ -309,7 +312,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {streakInfo && (
                 <Link
                   href="/knowledge"
-                  className="px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:border-indigo-400/40"
+                  className="spring-interactive px-2.5 py-1 rounded-full bg-white/[0.04] border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:border-[var(--border-accent)]"
                 >
                   {streakInfo.rank}
                 </Link>
@@ -321,14 +324,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </main>
 
-      {/* Supabase Auth Modal */}
+      {/* Supabase Auth Modal (Liquid Glass Popover + Dimming Scrim) */}
       {authModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[var(--surface-scrim)] flex items-center justify-center p-4"
           onClick={() => setAuthModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl glass-panel p-6 space-y-4"
+            className="w-full max-w-md rounded-2xl liquid-glass p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

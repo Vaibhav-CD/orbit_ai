@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #05060b;
-  --bg-surface: #0b0d16;
-  --bg-elevated: #111422;
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(129, 140, 248, 0.35);
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --bg-canvas: #04050a;
+  --bg-surface: #0a0c14;
+  --bg-elevated: #111524;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(129, 140, 248, 0.38);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 }
 
 @theme inline {
@@ -55,13 +55,13 @@ body {
   }
 }
 
-@keyframes twinkle {
+@keyframes aurora-drift {
   0%,
   100% {
-    opacity: 0.25;
+    transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    opacity: 0.9;
+    transform: translate3d(2%, -2%, 0) scale(1.04);
   }
 }
 
@@ -85,18 +85,41 @@ body {
   transform-origin: center;
 }
 
-.animate-twinkle {
-  animation: twinkle 4s ease-in-out infinite;
+.animate-aurora {
+  animation: aurora-drift 16s ease-in-out infinite;
 }
 
 .space-grid-bg {
   background-image:
-    radial-gradient(circle at 20% 15%, rgba(99, 102, 241, 0.14), transparent 42%),
-    radial-gradient(circle at 82% 20%, rgba(34, 211, 238, 0.10), transparent 38%),
-    radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.09), transparent 45%),
-    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    radial-gradient(ellipse 65% 45% at 15% 10%, rgba(99, 102, 241, 0.16), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 85% 18%, rgba(34, 211, 238, 0.12), transparent 55%),
+    radial-gradient(ellipse 50% 45% at 50% 90%, rgba(168, 85, 247, 0.10), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(15, 19, 34, 0.78) 0%, rgba(9, 11, 20, 0.86) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 16px 40px -20px rgba(0, 0, 0, 0.75);
+}
+
+.bento-card {
+  background: linear-gradient(180deg, rgba(14, 18, 32, 0.72) 0%, rgba(8, 10, 18, 0.84) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.bento-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(129, 140, 248, 0.38);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.09), 0 18px 38px -18px rgba(99, 102, 241, 0.35);
 }
 
 ::-webkit-scrollbar {
@@ -104,11 +127,11 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #05060b;
+  background: #04050a;
 }
 ::-webkit-scrollbar-thumb {
   background: #1e293b;
-  border-radius: 3px;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #334155;
